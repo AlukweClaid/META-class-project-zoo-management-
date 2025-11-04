@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Download zoo.svg</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial; display:flex;
+           flex-direction:column; gap:18px; align-items:center; justify-content:center;
+           min-height:100vh; margin:0; background:#f7fbfc; color:#08323f; }
+    .card { background:white; padding:20px; border-radius:12px; box-shadow:0 6px 18px rgba(3,20,28,0.08);
+           display:flex; flex-direction:column; gap:12px; align-items:center; }
+    button { background:#2b8dd6; color:white; border:0; padding:10px 16px; border-radius:8px;
+             font-weight:600; cursor:pointer; }
+    button:active{ transform:translateY(1px) }
+    a.raw { font-size:13px; color:#0e2b3a; text-decoration:underline; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Inline SVG preview -->
+    <div id="svgContainer" aria-hidden="true">
+      <!-- The SVG (same as provided earlier) -->
+      <svg id="zooSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" width="600" height="200">
+        <defs>
+          <linearGradient id="grad" x1="0" x2="1">
+            <stop offset="0" stop-color="#3bb7a5"/>
+            <stop offset="1" stop-color="#2b8dd6"/>
+          </linearGradient>
+          <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blur"/>
+            <feOffset in="blur" dx="4" dy="6" result="offsetBlur"/>
+            <feMerge>
+              <feMergeNode in="offsetBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+            <feColorMatrix type="matrix" values="0 0 0 0 0
+                                                 0 0 0 0 0
+                                                 0 0 0 0 0
+                                                 0 0 0 0.35"/>
+          </filter>
+          <radialGradient id="shine" cx="30%" cy="30%" r="70%">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.25"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect width="100%" height="100%" fill="transparent"/>
+
+        <g filter="url(#shadow)">
+          <text x="40" y="140"
+                font-family="Helvetica, Arial, sans-serif"
+                font-weight="800"
+                font-size="140"
+                letter-spacing="-6"
+                fill="url(#grad)"
+                stroke="#0e2b3a"
+                stroke-width="3"
+                paint-order="stroke"
+                style="text-transform:lowercase;">
+            zoo
+          </text>
+
+          <text x="40" y="140"
+                font-family="Helvetica, Arial, sans-serif"
+                font-weight="800"
+                font-size="140"
+                letter-spacing="-6"
+                fill="url(#shine)"
+                style="mix-blend-mode:screen; pointer-events:none;">
+            zoo
+          </text>
+        </g>
+
+        <g transform="translate(360,80)">
+          <circle cx="0" cy="18" r="20" fill="#0e2b3a" opacity="0.95"/>
+          <circle cx="-18" cy="-6" r="9" fill="#0e2b3a" opacity="0.95"/>
+          <circle cx="0" cy="-14" r="9" fill="#0e2b3a" opacity="0.95"/>
+          <circle cx="18" cy="-6" r="9" fill="#0e2b3a" opacity="0.95"/>
+        </g>
+
+        <text x="40" y="180"
+              font-family="Georgia, 'Times New Roman', serif"
+              font-size="16"
+              fill="#234b5a">
+          Manage with heart — care for every creature.
+        </text>
+      </svg>
+    </div>
+
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button id="downloadBtn">Download SVG</button>
+      <a id="openRaw" class="raw" href="#" download="zoo.svg">Open raw SVG in new tab</a>
+    </div>
+
+    <small style="color:#5b6b71">Tip: you can also right-click the image and choose “Save as...” to save the SVG.</small>
+  </div>
+
+  <script>
+    // Serialized SVG string (keeps formatting and namespaces)
+    const svgElement = document.getElementById('zooSvg');
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(svgElement);
+
+    // Ensure proper XML header and namespace
+    const svgBlob = new Blob([ '<?xml version="1.0" encoding="UTF-8"?>\\n', svgString ], { type: 'image/svg+xml' });
+
+    // Create downloadable URL
+    const url = URL.createObjectURL(svgBlob);
+
+    // Download button
+    document.getElementById('downloadBtn').addEventListener('click', function () {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'zoo.svg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      // Keep object URL for the session; revoke if you want to free memory:
+      // URL.revokeObjectURL(url);
+    });
+
+    // Open raw in new tab
+    document.getElementById('openRaw').href = url;
+    document.getElementById('openRaw').addEventListener('click', function(e){
+      // default anchor download sometimes blocks opening in some browsers; use target
+      e.preventDefault();
+      window.open(url, '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
+
